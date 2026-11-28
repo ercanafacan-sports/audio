@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Sciences ESP — Audio Listening Player</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --steel: #2B6CB0;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --border: #D9E2EC;
+      --muted: #52606D;
+      --soft: #EDF2F7;
+      --active: #EBF4FF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Calibri, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: #102A43;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), #234E82);
+      color: #fff;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    main {
+      max-width: 680px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(16, 42, 67, 0.06);
+      margin-bottom: 16px;
+    }
+    .track-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .track-bar label {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+    select {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--navy);
+      font-weight: 600;
+      background: var(--soft);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--steel);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .unit-title {
+      margin: 2px 0 4px;
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+    .genre {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .mode-pill {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #E6FFFA;
+      color: #234E52;
+      border: 1px solid #B2F5EA;
+      margin-bottom: 14px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--navy); color: #fff; flex: 1; min-width: 140px; }
+    .btn-secondary { background: var(--soft); color: var(--navy); border: 1px solid var(--border); }
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .speed-row span { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .speed-btn {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      background: var(--soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    .speed-btn.active {
+      background: var(--steel);
+      color: #fff;
+      border-color: var(--steel);
+    }
+    audio {
+      width: 100%;
+      margin: 10px 0 6px;
+      display: none;
+    }
+    .script-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .script-header h3 { margin: 0; font-size: 1rem; color: var(--navy); }
+    .script-box { display: none; }
+    .script-box.open { display: block; }
+    .line {
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 6px;
+      background: var(--soft);
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      font-size: 0.96rem;
+    }
+    .line.speaking {
+      background: var(--active);
+      border-left-color: var(--steel);
+    }
+    .speaker {
+      font-weight: 700;
+      color: var(--navy);
+      margin-right: 4px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>English for Professional Purposes in Sports Sciences</h1>
+    <p>Sports Management &amp; Recreation (CEFR A2–B1) — Audio Listening Companion</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="track-bar">
+        <label for="trackSelect">Track:</label>
+        <select id="trackSelect"></select>
+      </div>
+
+      <span class="badge" id="unitBadge">UNIT 1</span>
+      <h2 class="unit-title" id="trackTitle"></h2>
+      <p class="genre" id="trackGenre"></p>
+
+      <div class="mode-pill" id="modeStatus">Checking audio source...</div>
+
+      <!-- Native MP3 Player (automatically shown when audio/trackXX.mp3 exists) -->
+      <audio id="mp3Player" controls preload="metadata"></audio>
+
+      <!-- Voice Synthesizer Controls (used automatically if MP3 is not uploaded yet) -->
+      <div id="ttsControls">
+        <div class="controls">
+          <button class="btn-primary" id="playBtn">▶ Play Audio</button>
+          <button class="btn-secondary" id="stopBtn">■ Stop</button>
+        </div>
+      </div>
+
+      <div class="speed-row">
+        <span>Speed:</span>
+        <button class="speed-btn" data-rate="0.75">0.75x</button>
+        <button class="speed-btn active" data-rate="0.85">0.85x (A2–B1)</button>
+        <button class="speed-btn" data-rate="1.0">1.0x</button>
+        <button class="speed-btn" data-rate="1.15">1.15x</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="script-header">
+        <h3>Audio Script</h3>
+        <button class="btn-secondary" id="toggleScriptBtn" style="padding:7px 12px;font-size:0.85rem;">Show Script</button>
+      </div>
+      <div class="script-box" id="scriptBox"></div>
+    </div>
+
+    <footer>
+      First Edition © 2026 Ercan Afacan • Sports Management &amp; Recreation
+    </footer>
+  </main>
+
+  <script>
+    const TRACKS = [{"num": 1, "code": "01", "unit": "UNIT 1: SPORTS PHILOSOPHY", "title": "Post-Match Interview on Fair Play", "genre": "Radio Interview (Host & Captain)", "lines": [{"speaker": "Host", "text": "Welcome back to Campus Sports Radio. Maya, your team lost a very close basketball match today, yet everyone is talking about your fair play. What happened in the final two minutes?"}, {"speaker": "Maya", "text": "Well, the ball went out of bounds, and the referee gave possession to our team. It was an honest mistake, because the ball actually touched my hand last. I walked over and told the referee the truth."}, {"speaker": "Host", "text": "Some fans said that decision cost your team the victory. Do you regret it?"}, {"speaker": "Maya", "text": "Not at all. Of course winning is great, and we train hard every day. However, winning honestly is much more valuable than winning by cheating or hiding the truth."}, {"speaker": "Host", "text": "That is a strong message for young players."}, {"speaker": "Maya", "text": "Thank you. For me, sports are about personal growth. They teach us patience, teamwork, and respect for others—both on and off the court."}]}, {"num": 2, "code": "02", "unit": "UNIT 2: SPORTS SOCIOLOGY", "title": "Community Youth Sports Program", "genre": "Dialogue (Coordinator & Student Reporter)", "lines": [{"speaker": "Reporter", "text": "Hello, Mr. Demir. Can you tell our university magazine about your new neighborhood sports program?"}, {"speaker": "Mr. Demir", "text": "Gladly! Every Saturday morning, our community center offers free football, volleyball, and athletics classes for teenagers aged twelve to seventeen."}, {"speaker": "Reporter", "text": "Who can participate in these activities?"}, {"speaker": "Mr. Demir", "text": "Everyone is welcome. We promote equality and inclusion, so both boys and girls train and play in mixed and separate leagues. We do not accept any kind of discrimination."}, {"speaker": "Reporter", "text": "Does the program also help the local community economically?"}, {"speaker": "Mr. Demir", "text": "Yes, very much. When we organize monthly tournaments, parents and visitors come from nearby towns. Local shops, bakeries, and cafes always get more customers on match days."}, {"speaker": "Reporter", "text": "And socially?"}, {"speaker": "Mr. Demir", "text": "Young people from many different backgrounds build friendships, learn cooperation, and feel proud of their community."}]}, {"num": 3, "code": "03", "unit": "UNIT 3: SPORTS PSYCHOLOGY", "title": "Preparing the Mind Before a Final", "genre": "Dialogue (Sports Psychologist & Swimmer)", "lines": [{"speaker": "Dr. Kaya", "text": "Hi Leo. Your final swimming race is tomorrow afternoon. How are you feeling today?"}, {"speaker": "Leo", "text": "Honestly, Dr. Kaya, I feel a lot of pressure. My coach and my family expect a medal. When I stand near the pool, I get anxious and lose my concentration."}, {"speaker": "Dr. Kaya", "text": "That is completely normal before an important event. Let's use three simple mental techniques tomorrow. First, take three slow, deep breaths before you step onto the starting block."}, {"speaker": "Leo", "text": "Okay, breathing exercises usually calm me down."}, {"speaker": "Dr. Kaya", "text": "Second, spend five minutes tonight doing visualization. Close your eyes and clearly imagine yourself swimming smoothly and touching the wall strongly."}, {"speaker": "Leo", "text": "What if I still start thinking about making a mistake?"}, {"speaker": "Dr. Kaya", "text": "Replace that thought with positive self-talk. Tell yourself, 'I trained hard, and I am ready.' Confidence comes from preparation."}]}, {"num": 4, "code": "04", "unit": "UNIT 4: SPORTS MANAGEMENT", "title": "Campus Basketball Tournament Briefing", "genre": "Staff Meeting (Event Manager & Assistant)", "lines": [{"speaker": "Manager", "text": "Good morning, Emre. Let's review our checklist for next weekend's campus basketball tournament. Is the match schedule ready?"}, {"speaker": "Emre", "text": "Yes, we have twelve university teams registered. The first game starts at nine o'clock on Saturday morning."}, {"speaker": "Manager", "text": "Great. How are ticket sales going?"}, {"speaker": "Emre", "text": "We are using a new online ticket system this year. It opens on Wednesday morning, and students can show their digital tickets on their phones at the entrance."}, {"speaker": "Manager", "text": "Excellent, that is much more efficient. What about our sponsor?"}, {"speaker": "Emre", "text": "Good news! A local sportswear company signed the agreement yesterday. They will cover part of our budget and provide free shirts for all referees and volunteers."}, {"speaker": "Manager", "text": "Perfect. Lastly, let's check safety. Make sure our first-aid team stays right next to the main court during every match."}]}, {"num": 5, "code": "05", "unit": "UNIT 5: SPORTS LEADERSHIP", "title": "Qualities of an Effective Coach", "genre": "University Seminar Talk (Lecturer)", "lines": [{"speaker": "Lecturer", "text": "Good morning, class. Today we are discussing what makes a sports leader truly effective. Many people think leadership is only about shouting orders from the sideline. In reality, great coaches and captains listen carefully and encourage open communication."}, {"speaker": "", "text": "First, strong leaders lead by example. If a captain arrives on time, trains with discipline, and respects referees, younger players naturally follow that positive behavior."}, {"speaker": "", "text": "Second, fairness builds trust. A coach should never select players based on personal friendships. Decisions must depend on each athlete's effort, attitude, and ability."}, {"speaker": "", "text": "Finally, remember that nobody is born a perfect leader. Through university education, coaching courses, and real team experience, every student in this room can develop strong leadership skills and help athletes reach their full potential."}]}, {"num": 6, "code": "06", "unit": "UNIT 6: SPORTS ORGANIZATIONS", "title": "Volunteer Orientation at the City Marathon", "genre": "Announcement (Volunteer Coordinator)", "lines": [{"speaker": "Coordinator", "text": "Welcome everyone, and thank you for volunteering for this Sunday's City Marathon! This competition is organized by our national athletics federation together with local sports clubs."}, {"speaker": "", "text": "Please arrive at the main stadium venue at six thirty in the morning so we have enough time to prepare before the eight o'clock start. Remember to wear your yellow volunteer jackets."}, {"speaker": "", "text": "We have divided you into two teams. Group A will manage the online registration desk near Gate Two. Your job is to check runners' IDs and hand out race numbers."}, {"speaker": "", "text": "Group B will work along the course at the five-kilometer station. You will hand out water bottles and bananas to the runners and keep the road clean and safe. Let's work together to make this event fair, safe, and memorable!"}]}, {"num": 7, "code": "07", "unit": "UNIT 7: SPORTS ECONOMY", "title": "Club Financial Report", "genre": "Podcast Clip (Sports Business Analyst)", "lines": [{"speaker": "Analyst", "text": "Welcome to Sports Business Weekly. Today we are looking at how a medium-sized football club achieved strong financial success this year."}, {"speaker": "", "text": "According to the annual report, the club increased its total revenue by fifteen percent. Their largest source of income came from television broadcasting rights and online streaming platforms, as millions of fans watched their league matches."}, {"speaker": "", "text": "In addition, the club launched a new online store. Fans bought thousands of official shirts, scarves, and hats, so merchandise sales grew faster than expected."}, {"speaker": "", "text": "However, the club president reminded reporters that careful budget control is still essential. Even when revenue is high, spending more money than a club earns can quickly lead to serious debt. Smart financial planning keeps a team healthy for the future."}]}, {"num": 8, "code": "08", "unit": "UNIT 8: SPORTS SPONSORSHIP", "title": "Negotiating a Sponsorship Partnership", "genre": "Business Call (Marketing Director & Club Manager)", "lines": [{"speaker": "Director", "text": "Thank you for meeting with me, Selin. Our running shoe brand, GreenStep, wants to build a two-year sponsorship partnership with your volleyball club."}, {"speaker": "Selin", "text": "We would love that. How would you like to promote your brand with us?"}, {"speaker": "Director", "text": "We want to increase brand awareness among university students. We would like our logo on the front of the team uniforms, on stadium banners, and in short training videos on your athletes' social media accounts."}, {"speaker": "Selin", "text": "That fits our media plan very well. On our side, your financial support will help us buy new gym equipment and organize summer training camps for our youth teams."}, {"speaker": "Director", "text": "Wonderful. One final point: our company has a strong public reputation for honesty and healthy living, so we expect all sponsored athletes to behave professionally both on the court and online."}]}, {"num": 9, "code": "09", "unit": "UNIT 9: SPORTS TOURISM", "title": "Planning an Active Sports Holiday", "genre": "Dialogue (Travel Agent & Tourist)", "lines": [{"speaker": "Agent", "text": "Good afternoon! Welcome to Active Horizon Travel. How can I help you today?"}, {"speaker": "Alex", "text": "Hi! I don't want to just sit on the beach this summer. I'd like an active sports holiday in nature."}, {"speaker": "Agent", "text": "Then I recommend our seven-day outdoor adventure tour in Antalya, in southern Turkey. You can enjoy hiking in the mountains, cycling along coastal trails, and white-water rafting on the river."}, {"speaker": "Alex", "text": "That sounds exciting! Where do we stay?"}, {"speaker": "Agent", "text": "All guests stay at a clean, eco-friendly hotel run by local families. They serve fresh regional food, so your trip directly supports the local community."}, {"speaker": "Alex", "text": "Do you also care about protecting the environment?"}, {"speaker": "Agent", "text": "Definitely. We promote sustainable tourism. We hire certified local guides, use refillable water bottles to cut plastic waste, and keep group sizes small."}]}, {"num": 10, "code": "10", "unit": "UNIT 10: SUMMER SPORTS", "title": "Hot Weather Safety Announcement", "genre": "Beach Sports Festival Announcement", "lines": [{"speaker": "Announcer", "text": "Attention all athletes and spectators at the Summer Beach Sports Festival! Today is going to be very sunny, and afternoon temperatures will reach thirty-six degrees Celsius."}, {"speaker": "", "text": "To keep everyone safe from heat-related illness, outdoor beach volleyball and surfing matches will pause during the hottest hours, from twelve thirty until three o'clock in the afternoon."}, {"speaker": "", "text": "Please take simple hot-weather precautions: wear light, breathable clothing, apply sunscreen every two hours, and drink plenty of water at our free hydration tents to prevent dehydration."}, {"speaker": "", "text": "Finally, a reminder for our water sports competitors: whether you are participating in kayaking, canoeing, or rowing, wearing a properly fitted life jacket is mandatory at all times. Stay safe and enjoy the festival!"}]}, {"num": 11, "code": "11", "unit": "UNIT 11: WINTER SPORTS", "title": "First Day at the Ski Resort", "genre": "Dialogue (Ski Instructor & Beginner Student)", "lines": [{"speaker": "Instructor", "text": "Welcome to the Winter Sports Center, Hanna! Are you excited for your very first snowboarding lesson?"}, {"speaker": "Hanna", "text": "Yes, I am! I have tried ice skating before, but standing on a single board on snow looks challenging."}, {"speaker": "Instructor", "text": "Don't worry—snowboarding is all about balance, coordination, and control. We will start on the gentle green slope at the bottom of the hill, where it is safe and easy to practice turning and stopping."}, {"speaker": "Hanna", "text": "Let me check my gear. I have warm waterproof clothes and thick gloves. Do I really need a helmet and goggles?"}, {"speaker": "Instructor", "text": "Yes, safety equipment is essential in every winter sport, especially for beginners. Always wear your helmet and goggles to protect your head and eyes from bright snow. Also, we always check the mountain weather forecast before taking the ski lift."}]}, {"num": 12, "code": "12", "unit": "UNIT 12: SPORTS MEDIA", "title": "Inside a Sports Newsroom", "genre": "Dialogue (Chief Editor & Junior Journalist)", "lines": [{"speaker": "Kerem", "text": "Ms. Yilmaz, look at social media! Thousands of fans are posting that our league's top striker just signed with a club in Spain. Should I publish a breaking news article right now?"}, {"speaker": "Editor", "text": "Hold on, Kerem. Never rush to publish a rumor from social media. False information spreads in seconds today."}, {"speaker": "Kerem", "text": "So what should I do first?"}, {"speaker": "Editor", "text": "A responsible sports journalist must verify every fact before publishing. Call the club's press officer directly, and check the official websites of both teams."}, {"speaker": "Kerem", "text": "What if neither club has confirmed the transfer yet?"}, {"speaker": "Editor", "text": "Then we wait. Remember, readers trust our newspaper and website because our reporting is accurate, fair, and objective—not because we post gossip first."}]}, {"num": 13, "code": "13", "unit": "UNIT 13: RECREATION", "title": "Joining a Community Recreation Center", "genre": "Dialogue (Receptionist & University Student)", "lines": [{"speaker": "Receptionist", "text": "Good morning! Welcome to the City Recreation Center. How can I help you?"}, {"speaker": "Deniz", "text": "Hi! I'm a university student. I've been sitting at my desk studying for exams all month, and I feel really stressed. I'd like to start a fun recreational activity in my free time."}, {"speaker": "Receptionist", "text": "That is a wonderful idea! For indoor recreation, we have a heated swimming pool, evening yoga sessions, and energetic group dance classes."}, {"speaker": "Deniz", "text": "Do you also organize any outdoor activities?"}, {"speaker": "Receptionist", "text": "Yes! Every Sunday at nine o'clock, our community hiking club meets at the park entrance and walks along the forest trail. It's a great way to meet new friends and enjoy fresh air."}, {"speaker": "Deniz", "text": "That sounds perfect. How much is the student membership?"}, {"speaker": "Receptionist", "text": "With your university ID card, it is only three hundred Turkish lira per month, and it includes both indoor and outdoor clubs."}]}, {"num": 14, "code": "14", "unit": "UNIT 14: PUBLIC RELATIONS (PR) IN SPORTS", "title": "Planning a Charity Match", "genre": "Team Meeting (PR Director & Team Captain)", "lines": [{"speaker": "PR Director", "text": "Thanks for coming in, Captain. After last week's tough defeat, we want to reconnect positively with our supporters and show that our club truly cares about the local community."}, {"speaker": "Captain", "text": "I completely agree. What kind of event do you have in mind?"}, {"speaker": "PR Director", "text": "Next Saturday, we are organizing a friendly charity match. All ticket income will go toward buying basketballs, nets, and shoes for five village schools in our region."}, {"speaker": "Captain", "text": "The players will love that. Should we invite the media?"}, {"speaker": "PR Director", "text": "Yes, we are inviting local television reporters and sports journalists, and we will share behind-the-scenes clips on our social media channels. After the match, players will spend thirty minutes signing jerseys and taking photos with children."}, {"speaker": "Captain", "text": "Events like this really strengthen our public image and create loyal fans."}]}, {"num": 15, "code": "15", "unit": "UNIT 15: EXERCISE FOR PEOPLE WITH DISABILITIES", "title": "Accessible Fitness Center Tour", "genre": "Dialogue (Adaptive Fitness Coach & New Member)", "lines": [{"speaker": "Coach", "text": "Welcome to Inclusive Fit, Zeynep! Let me show you around our facility. As you can see, we have a wide, non-slip entrance ramp, accessible changing rooms, and a spacious elevator to the second floor."}, {"speaker": "Zeynep", "text": "It's so easy to move around here! Before coming today, I consulted my physiotherapist, and she recommended starting slowly with light resistance training."}, {"speaker": "Coach", "text": "That is very smart. All our machines are adapted so you can exercise safely from your wheelchair without transferring if you prefer."}, {"speaker": "Zeynep", "text": "Do you also have group sports? I'd love to meet other people."}, {"speaker": "Coach", "text": "Yes! We run wheelchair basketball every Tuesday evening and adapted swimming classes on Thursdays. Our members say regular exercise improves not only their strength and heart health, but also their self-confidence and independence in daily life."}]}, {"num": 16, "code": "16", "unit": "UNIT 16: SPORTS LAW", "title": "Understanding an Athlete's Contract", "genre": "Dialogue (Sports Agent & Young Footballer)", "lines": [{"speaker": "Agent", "text": "Congratulations, Mert! The club sent over your first professional football contract. Let's read the key legal terms carefully before you sign."}, {"speaker": "Mert", "text": "Thanks! How long is the agreement?"}, {"speaker": "Agent", "text": "It is a three-year contract. Section two clearly lists your monthly salary, plus extra performance bonuses if you score ten goals or help the team win the championship."}, {"speaker": "Mert", "text": "What are my main responsibilities under sports law?"}, {"speaker": "Agent", "text": "You must attend all training sessions, respect club regulations, and follow strict international anti-doping rules. Using any banned substance can lead to heavy fines or a suspension."}, {"speaker": "Mert", "text": "And what if there is ever a disagreement about my salary?"}, {"speaker": "Agent", "text": "Section nine protects your legal rights. If a dispute happens, both you and the club agree to use an independent sports arbitration panel, which is much faster than an ordinary court."}]}, {"num": 17, "code": "17", "unit": "UNIT 17: SPORTS ETHICS", "title": "Debating VAR and Clean Sport", "genre": "University Debate Clip (Two Students)", "lines": [{"speaker": "Ece", "text": "Tarık, what do you think about using Video Assistant Referees in football? Do you think technology makes sports more ethical?"}, {"speaker": "", "text": "Tarık: Well, I have mixed feelings. On one hand, VAR helps referees see clear mistakes, like offside goals. On the other hand, waiting three minutes for a video check can interrupt the natural flow and excitement of the game."}, {"speaker": "Ece", "text": "I understand that, but fairness is more important than speed. One bad referee mistake can ruin an entire season for an honest team."}, {"speaker": "", "text": "Tarık: True. And when we talk about ethics, I think doping is a much bigger problem than VAR. Taking banned substances gives an illegal advantage and seriously harms an athlete's health."}, {"speaker": "Ece", "text": "I completely agree. Professional athletes are role models for millions of young fans. Showing honesty, respect, and integrity matters far more than winning at any cost."}]}, {"num": 18, "code": "18", "unit": "UNIT 18: SPORTS CULTURE", "title": "Sports Traditions Around the World", "genre": "Classroom Cultural Exchange (Two Exchange Students)", "lines": [{"speaker": "Lucas", "text": "Hey Kenji! It's great having you at our university this semester. What sports are most popular in Japan?"}, {"speaker": "Kenji", "text": "Hi Lucas! Baseball is huge in Japan, and of course sumo wrestling is a very respected traditional sport. Football has also become very popular recently."}, {"speaker": "Lucas", "text": "I loved watching Japanese fans at the World Cup! They sang songs during the match and even stayed afterward to clean up the stadium."}, {"speaker": "Kenji", "text": "Yes, respect and humility are important parts of our sports culture. What about Brazil?"}, {"speaker": "Lucas", "text": "In Brazil, football is part of our national identity. Kids play on beaches, in parks, and in neighborhood streets every evening. Passionate fans wear yellow and green and create an amazing atmosphere."}, {"speaker": "Kenji", "text": "That's why I love events like the Olympics and the World Cup—they bring nations together and encourage friendship and cultural exchange."}]}, {"num": 19, "code": "19", "unit": "UNIT 19: PHYSICAL ACTIVITY IN DAILY LIFE", "title": "Small Daily Habits for Busy People", "genre": "Health Podcast (Fitness Specialist)", "lines": [{"speaker": "Specialist", "text": "Hello listeners! Many office workers and university students tell me, 'I have no time to go to the gym.' Today I have good news: you do not need to be a professional athlete to stay healthy."}, {"speaker": "", "text": "Health experts recommend at least one hundred and fifty minutes of moderate physical activity every week. That is only about twenty-two minutes a day. Remember, spending long hours sitting creates an inactive lifestyle and increases the risk of obesity, heart disease, and diabetes."}, {"speaker": "", "text": "Start with small daily habits. Take the stairs instead of the elevator, walk to nearby shops instead of driving, and remember that household activities like cleaning, gardening, and carrying groceries also burn calories."}, {"speaker": "", "text": "Finally, try using a smartwatch or a simple activity tracker on your phone. Setting a reminder to take a five-minute walk during your study or lunch break will boost your mood, energy, and productivity!"}]}, {"num": 20, "code": "20", "unit": "UNIT 20: FUTURE OF SPORTS", "title": "Smart Stadiums and Future Training", "genre": "Sports Tech Expo Interview (Engineer & Visitor)", "lines": [{"speaker": "Visitor", "text": "Excuse me, could you explain what this Virtual Reality headset does for athletes?"}, {"speaker": "Engineer", "text": "Of course! With our VR training system, footballers and basketball players can practice tactical decisions in a realistic digital stadium without any physical risk of injury. Fans can also wear VR headsets at home to feel like they are sitting in the front row."}, {"speaker": "Visitor", "text": "That's amazing. How is artificial intelligence changing coaching?"}, {"speaker": "Engineer", "text": "AI software studies wearable GPS data and real-time match videos. It helps coaches build personalized training plans and warn players before fatigue causes an injury."}, {"speaker": "Visitor", "text": "And what about the environment?"}, {"speaker": "Engineer", "text": "Sustainability is a huge focus for the future. Modern stadiums are installing rooftop solar panels for renewable energy and strict recycling programs to reduce waste."}, {"speaker": "Visitor", "text": "Will technology change the spirit of sports?"}, {"speaker": "Engineer", "text": "Methods will evolve, but core values like fair play, teamwork, and inclusion will always remain at the heart of sports."}]}];
+
+    const trackSelect = document.getElementById('trackSelect');
+    const unitBadge = document.getElementById('unitBadge');
+    const trackTitle = document.getElementById('trackTitle');
+    const trackGenre = document.getElementById('trackGenre');
+    const modeStatus = document.getElementById('modeStatus');
+    const mp3Player = document.getElementById('mp3Player');
+    const ttsControls = document.getElementById('ttsControls');
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const scriptBox = document.getElementById('scriptBox');
+    const toggleScriptBtn = document.getElementById('toggleScriptBtn');
+
+    let currentTrack = TRACKS[0];
+    let currentRate = 0.85;
+    let useMp3 = false;
+    let isPlayingTts = false;
+    let currentLineIdx = 0;
+
+    // Populate selector
+    TRACKS.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.code;
+      opt.textContent = `Track ${t.code} — ${t.unit}: ${t.title}`;
+      trackSelect.appendChild(opt);
+    });
+
+    function stopAll() {
+      isPlayingTts = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      mp3Player.pause();
+      playBtn.textContent = '▶ Play Audio';
+      document.querySelectorAll('.line').forEach(el => el.classList.remove('speaking'));
+    }
+
+    async function loadTrack(code) {
+      stopAll();
+      const found = TRACKS.find(t => t.code === code || String(t.num) === String(parseInt(code, 10))) || TRACKS[0];
+      currentTrack = found;
+      trackSelect.value = found.code;
+
+      // Update URL parameter cleanly without reloading
+      const url = new URL(window.location);
+      url.searchParams.set('track', found.code);
+      window.history.replaceState({}, '', url);
+
+      unitBadge.textContent = `TRACK ${found.code}  •  ${found.unit}`;
+      trackTitle.textContent = found.title;
+      trackGenre.textContent = `Format: ${found.genre}`;
+
+      // Render script lines
+      scriptBox.innerHTML = '';
+      found.lines.forEach((ln, idx) => {
+        const div = document.createElement('div');
+        div.className = 'line';
+        div.dataset.idx = idx;
+        div.innerHTML = (ln.speaker ? `<span class="speaker">${ln.speaker}:</span> ` : '') + ln.text;
+        div.addEventListener('click', () => {
+          if (!useMp3) {
+            stopAll();
+            isPlayingTts = true;
+            playBtn.textContent = '⏸ Playing...';
+            speakFrom(idx);
+          }
+        });
+        scriptBox.appendChild(div);
+      });
+
+      // Check if studio MP3 exists in ./audio/trackXX.mp3
+      const mp3Url = `./audio/track${found.code}.mp3`;
+      try {
+        const resp = await fetch(mp3Url, { method: 'HEAD' });
+        if (resp.ok) {
+          useMp3 = true;
+          mp3Player.src = mp3Url;
+          mp3Player.playbackRate = currentRate;
+          mp3Player.style.display = 'block';
+          ttsControls.style.display = 'none';
+          modeStatus.textContent = `Studio Audio Ready (track${found.code}.mp3) — Press play below.`;
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback to built-in browser English speech engine
+      useMp3 = false;
+      mp3Player.style.display = 'none';
+      ttsControls.style.display = 'block';
+      modeStatus.textContent = 'Instant Voice Mode Ready — Press Play to listen on your phone.';
+    }
+
+    function pickVoices() {
+      const all = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
+      const en = all.filter(v => /^en/i.test(v.lang));
+      return en.length ? en : all;
+    }
+
+    function speakFrom(idx) {
+      if (!isPlayingTts || idx >= currentTrack.lines.length) {
+        stopAll();
+        return;
+      }
+      currentLineIdx = idx;
+      document.querySelectorAll('.line').forEach(el => el.classList.remove('speaking'));
+      const activeEl = scriptBox.querySelector(`.line[data-idx="${idx}"]`);
+      if (activeEl) activeEl.classList.add('speaking');
+
+      const ln = currentTrack.lines[idx];
+      const utt = new SpeechSynthesisUtterance(ln.text);
+      utt.lang = 'en-US';
+      utt.rate = currentRate;
+
+      // Alternate voices slightly for dialogue speakers
+      const speakers = [...new Set(currentTrack.lines.map(x => x.speaker).filter(Boolean))];
+      const spIdx = Math.max(0, speakers.indexOf(ln.speaker));
+      const voices = pickVoices();
+      if (voices.length > 0) {
+        utt.voice = voices[spIdx % voices.length];
+      }
+      utt.pitch = spIdx % 2 === 0 ? 1.0 : 1.08;
+
+      utt.onend = () => {
+        if (isPlayingTts) speakFrom(idx + 1);
+      };
+      utt.onerror = () => stopAll();
+      window.speechSynthesis.speak(utt);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) {
+        alert('Your browser does not support built-in audio speech.');
+        return;
+      }
+      if (isPlayingTts) {
+        stopAll();
+      } else {
+        isPlayingTts = true;
+        playBtn.textContent = '⏸ Stop / Pause';
+        speakFrom(0);
+      }
+    });
+
+    stopBtn.addEventListener('click', stopAll);
+
+    trackSelect.addEventListener('change', (e) => loadTrack(e.target.value));
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRate = parseFloat(btn.dataset.rate);
+        if (useMp3) {
+          mp3Player.playbackRate = currentRate;
+        } else if (isPlayingTts) {
+          window.speechSynthesis.cancel();
+          speakFrom(currentLineIdx);
+        }
+      });
+    });
+
+    toggleScriptBtn.addEventListener('click', () => {
+      const open = scriptBox.classList.toggle('open');
+      toggleScriptBtn.textContent = open ? 'Hide Script' : 'Show Script';
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => pickVoices();
+    }
+
+    // Load track from QR code query parameter (?track=01 .. ?track=20)
+    const params = new URLSearchParams(window.location.search);
+    loadTrack(params.get('track') || '01');
+  </script>
+</body>
+</html>
